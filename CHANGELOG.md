@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.1 - 2026-12-20
+
+### Fixes
+- The title no longer shrinks to a few letters beside the status pill in Safari (WebKit): its whole width is measured before the pill is placed, and measured again once the web fonts have loaded.
+
 ## 1.1.0 - 2026-12-20
 
 ### Features

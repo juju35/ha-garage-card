@@ -162,6 +162,11 @@ area: garage
 | <img src="https://raw.githubusercontent.com/juju35/ha-garage-card/main/screenshots/garage-two.png" alt="Two vehicles: the parking bays" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-garage-card/main/screenshots/garage-co.png" alt="CO alert" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-garage-card/main/screenshots/garage-narrow.png" alt="Narrow" width="300"> |
 | <img src="https://raw.githubusercontent.com/juju35/ha-garage-card/main/screenshots/garage-two-dark.png" alt="Two vehicles: the parking bays, dark" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-garage-card/main/screenshots/garage-co-dark.png" alt="CO alert, dark" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-garage-card/main/screenshots/garage-narrow-dark.png" alt="Narrow, dark" width="300"> |
 
+| Several doors, lights and motion sensors, other entities |
+|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-garage-card/main/screenshots/garage-more.png" alt="Several doors, lights, motion sensors and other entities" width="400"> |
+| <img src="https://raw.githubusercontent.com/juju35/ha-garage-card/main/screenshots/garage-more-dark.png" alt="Several doors, lights, motion sensors and other entities, dark" width="400"> |
+
 **Door animation**: the door slides up while it opens and down while it closes (still with `animations: false`, or when the system asks for reduced motion).
 
 | Door opening |

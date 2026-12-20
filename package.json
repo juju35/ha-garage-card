@@ -1,6 +1,6 @@
 {
   "name": "ha-garage-card",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Illustrated Lovelace card for Home Assistant garages: doors, vehicles parked inside, occupancy, lights and alerts in one scene",
   "repository": {
     "type": "git",
