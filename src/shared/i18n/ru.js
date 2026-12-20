@@ -60,6 +60,8 @@ export default {
     ed_motion: "Движение",
     ed_co: "Угарный газ",
     ed_temperature: "Температура",
+    ed_entities: "Другие объекты",
+    ed_entities_helper: "Розетки, датчики…: по плитке на каждый",
     ed_co_threshold: "Порог тревоги CO",
     ed_co_threshold_helper: "С этого уровня карточка становится красной (по умолчанию 35 ppm)",
     ed_show_subtitle: "Показывать подзаголовок",

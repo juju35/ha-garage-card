@@ -160,12 +160,13 @@ export const rcAdvanced = (i18n, lang, ...names) => [
 // while unset, and kept out of the YAML when left at it.
 // Entity lists the form edits with an entity picker (ids only): an item written `{ entity, name, icon }` in YAML shows as its entity,
 // and gets its name and icon back when the form changes the list (ha-room-card#77).
-export const RC_ENTITY_LISTS = ["include"];
+export const RC_ENTITY_LISTS = ["include", "entities"];
 export const rcListIds = (list) => (Array.isArray(list) ? list.map((e) => (typeof e === "string" ? e : e?.entity)).filter(Boolean) : list);
 export const rcListKeep = (ids, before) =>
   Array.isArray(ids) ? ids.map((id) => (Array.isArray(before) ? before.find((e) => typeof e === "object" && e?.entity === id) : undefined) ?? id) : ids;
 
-export const rcEditor = ({ card, helpers, schema, autos = {} }) => {
+// `multi`: options that take one entity or a list, edited as a list; a list of one is written back as its id alone.
+export const rcEditor = ({ card, helpers, schema, autos = {}, multi = [] }) => {
   const i18n = card.i18n;
   const defaults = { show_title: true, ...Object.fromEntries(Object.entries(card.defaults).filter(([, v]) => !Array.isArray(v))) };
   return class extends HTMLElement {
@@ -192,6 +193,12 @@ export const rcEditor = ({ card, helpers, schema, autos = {} }) => {
         this._form.addEventListener("value-changed", (ev) => {
           const config = { ...ev.detail.value };
           for (const k of RC_ENTITY_LISTS) if (k in config) config[k] = rcListKeep(config[k], this._config[k]);
+          for (const k of multi) {
+            if (!(k in config)) continue;
+            const before = this._config[k];
+            config[k] = rcListKeep(config[k], Array.isArray(before) ? before : before ? [before] : []);
+            if (Array.isArray(config[k]) && config[k].length === 1 && typeof config[k][0] === "string") config[k] = config[k][0];
+          }
           for (const k of Object.keys(config)) {
             const v = config[k];
             if (v === "" || v == null || (Array.isArray(v) && !v.length) || defaults[k] === v) delete config[k];
@@ -212,6 +219,7 @@ export const rcEditor = ({ card, helpers, schema, autos = {} }) => {
       this._form.data = rcMemo(memo, "data", [this._config, h.areas], () => {
         const data = { ...defaults, ...this._config };
         for (const k of RC_ENTITY_LISTS) if (k in data) data[k] = rcListIds(data[k]);
+        for (const k of multi) if (k in data) data[k] = rcListIds(Array.isArray(data[k]) ? data[k] : [data[k]]);
         for (const [k, auto] of Object.entries(autos)) data[k] ??= auto(h, this._config);
         return data;
       });

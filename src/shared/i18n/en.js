@@ -60,6 +60,8 @@ export default {
     ed_motion: "Motion",
     ed_co: "Carbon monoxide",
     ed_temperature: "Temperature",
+    ed_entities: "Other entities",
+    ed_entities_helper: "Plugs, sensors…: one tile each",
     ed_co_threshold: "CO alert threshold",
     ed_co_threshold_helper: "From this level the card turns red (35 ppm by default)",
     ed_show_subtitle: "Show the subtitle",

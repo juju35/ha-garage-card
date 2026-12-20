@@ -60,6 +60,8 @@ export default {
     ed_motion: "Pohyb",
     ed_co: "Oxid uhoľnatý",
     ed_temperature: "Teplota",
+    ed_entities: "Ďalšie entity",
+    ed_entities_helper: "Zásuvky, senzory…: každá vlastná dlaždica",
     ed_co_threshold: "Prah poplachu CO",
     ed_co_threshold_helper: "Od tejto úrovne je karta červená (predvolene 35 ppm)",
     ed_show_subtitle: "Zobraziť podnadpis",

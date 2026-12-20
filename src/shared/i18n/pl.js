@@ -60,6 +60,8 @@ export default {
     ed_motion: "Ruch",
     ed_co: "Tlenek węgla",
     ed_temperature: "Temperatura",
+    ed_entities: "Inne encje",
+    ed_entities_helper: "Gniazdka, czujniki…: każdy z osobnym kafelkiem",
     ed_co_threshold: "Próg alarmu CO",
     ed_co_threshold_helper: "Od tego poziomu karta robi się czerwona (domyślnie 35 ppm)",
     ed_show_subtitle: "Pokaż podtytuł",

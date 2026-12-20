@@ -60,6 +60,8 @@ export default {
     ed_motion: "Рух",
     ed_co: "Чадний газ",
     ed_temperature: "Температура",
+    ed_entities: "Інші сутності",
+    ed_entities_helper: "Розетки, датчики…: по плитці на кожен",
     ed_co_threshold: "Поріг тривоги CO",
     ed_co_threshold_helper: "З цього рівня картка стає червоною (типово 35 ppm)",
     ed_show_subtitle: "Показувати підзаголовок",

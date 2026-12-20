@@ -60,6 +60,8 @@ export default {
     ed_motion: "Movimento",
     ed_co: "Monossido di carbonio",
     ed_temperature: "Temperatura",
+    ed_entities: "Altre entità",
+    ed_entities_helper: "Prese, sensori…: un riquadro ciascuno",
     ed_co_threshold: "Soglia di allarme CO",
     ed_co_threshold_helper: "Da questo livello la scheda diventa rossa (35 ppm di default)",
     ed_show_subtitle: "Mostra il sottotitolo",

@@ -9,6 +9,12 @@ const GA_ICONS = { open: "mdi:garage-open-variant", opening: "mdi:garage-open-va
 // A vehicle is inside when its entity reads one of these (device_tracker / person "home", binary_sensor "on"…).
 const GA_PARKED = ["home", "on", "true", "parked", "present", "garage", "inside"];
 const GA_MIN = 60000;
+// The extra entities' icons when they have none: by device class, else by domain.
+const GA_CLASS_ICONS = { outlet: "mdi:power-plug", power: "mdi:flash", energy: "mdi:lightning-bolt", humidity: "mdi:water-percent", temperature: "mdi:thermometer", door: "mdi:door", window: "mdi:window-closed-variant", moisture: "mdi:water-alert", smoke: "mdi:smoke-detector", battery: "mdi:battery" };
+const GA_DOMAIN_ICONS = { switch: "mdi:power-plug", light: "mdi:lightbulb", fan: "mdi:fan", input_boolean: "mdi:toggle-switch", lock: "mdi:lock", cover: "mdi:garage-variant", binary_sensor: "mdi:checkbox-blank-circle-outline", sensor: "mdi:gauge", button: "mdi:gesture-tap-button", camera: "mdi:cctv", climate: "mdi:thermostat" };
+// A tap on an extra entity of these domains turns it on or off; any other opens its details.
+const GA_TOGGLES = ["switch", "light", "fan", "input_boolean"];
+const GA_OFF = ["unavailable", "unknown"];
 
 // The status pill's place (the same rule on every card): on the title row, right after the title, only when the whole
 // title and the pill's whole label fit there; otherwise on its own line under the subtitle. When the label is still
@@ -132,20 +138,31 @@ class GarageCard extends RcCard {
     const ids = rcMemo((this._memo ||= {}), "ids", [h.entities, Object.keys(h.states).length, c], () => gaEntities(h, c));
     const st = (id) => (id ? h.states[id] : undefined);
     const changed = (s) => (s?.last_changed ? new Date(s.last_changed).getTime() : now);
+    const labels = gaLabels(c);
+    const known = (s) => !!s && !GA_OFF.includes(s.state);
+    const named = (id, s) => labels[id]?.name || s?.attributes?.friendly_name || id;
     const doorSt = st(ids.door);
     const door = gaDoor(doorSt);
+    const doors = ids.doors.map((id) => ({ id, name: named(id, st(id)), door: gaDoor(st(id)), since: changed(st(id)) }));
     const vehicles = gaVehicles(c).map((v) => {
       const s = st(v.entity);
-      return { id: v.entity, name: v.name || s?.attributes?.friendly_name || v.entity, parked: !!s && GA_PARKED.includes(String(s.state).toLowerCase()), since: changed(s), known: !!s && !["unavailable", "unknown"].includes(s.state) };
+      return { id: v.entity, name: v.name || s?.attributes?.friendly_name || v.entity, parked: !!s && GA_PARKED.includes(String(s.state).toLowerCase()), since: changed(s), known: known(s) };
     });
-    const lightSt = st(ids.light);
-    const light = lightSt ? lightSt.state === "on" : null;
-    const motionSt = st(ids.motion);
+    const lights = ids.lights.filter((id) => st(id)).map((id) => ({ id, name: named(id, st(id)), on: st(id).state === "on", known: known(st(id)) }));
+    // On when one of them is: the ceiling light's cone, the light's button and chip.
+    const light = lights.length ? lights.some((l) => l.on) : null;
+    const motions = ids.motions
+      .filter((id) => st(id))
+      .map((id) => ({ id, name: named(id, st(id)), state: !known(st(id)) ? null : st(id).state === "on" ? "on" : "off", since: changed(st(id)) }));
+    const extras = gaItems(c.entities).map((e) => {
+      const s = st(e.entity);
+      return { id: e.entity, name: e.name || s?.attributes?.friendly_name || e.entity, icon: e.icon, s, known: known(s) };
+    });
     const co = gaNum(st(ids.co));
     const temp = gaNum(st(ids.temperature));
     const threshold = Number(c.co_threshold) || 35;
     let state;
-    if (!ids.door && !vehicles.length && !lightSt) state = "none";
+    if (!ids.door && !vehicles.length && !lights.length) state = "none";
     else if (co != null && co >= threshold) state = "co_alert";
     else if (!door) state = "offline";
     else state = door.state;
@@ -157,10 +174,12 @@ class GarageCard extends RcCard {
       door,
       doorSince: changed(doorSt),
       doorCover: !!ids.door?.startsWith("cover."),
+      doors,
       vehicles,
       light,
-      motion: motionSt ? (motionSt.state === "on" ? "on" : ["unavailable", "unknown"].includes(motionSt.state) ? null : "off") : undefined,
-      motionSince: changed(motionSt),
+      lights,
+      motions,
+      extras,
       co,
       coUnit: st(ids.co)?.attributes?.unit_of_measurement || "ppm",
       coHigh: co != null && co >= threshold,
@@ -251,21 +270,43 @@ class GarageCard extends RcCard {
     return `<button class="gt k-${k}"${id ? ` data-id="${rcEsc(id)}"` : ""}><span class="gi"><ha-icon icon="${icon}"></ha-icon></span><span class="gx"><span class="gn">${rcEsc(name)}</span><span class="gs">${rcEsc(state)}</span></span><span class="gd"></span></button>`;
   }
 
+  // A door's tile: open for how long, moving, or closed since when (when it was last opened).
+  _doorTile(d, name, now) {
+    if (!d.door) return this._tile("mdi:garage-variant", name, this._t("st_offline"), "idle", d.id);
+    const st = ["open", "closed"].includes(d.door.state) ? `${this._t(`st_${d.door.state}`)} · ${this._since(d.since, now)}` : this._t(`st_${d.door.state}`);
+    const k = { open: "open", closed: "ok", opening: "active", closing: "active" }[d.door.state];
+    return this._tile(GA_ICONS[d.door.state], name, st, k, d.id);
+  }
+
+  // An entity of `entities`: its icon, name and state as Home Assistant shows it.
+  _extraTile(e) {
+    const s = e.s;
+    const domain = e.id.split(".")[0];
+    const icon = e.icon || s?.attributes?.icon || GA_CLASS_ICONS[s?.attributes?.device_class] || GA_DOMAIN_ICONS[domain] || "mdi:eye";
+    let text = this._t("st_offline");
+    if (e.known) {
+      const unit = s.attributes?.unit_of_measurement;
+      const num = gaNum(s);
+      text = this._hass.formatEntityState?.(s) || (num != null && unit ? `${this._fmt(num, Number.isInteger(num) ? 0 : 1)} ${unit}` : ["on", "off"].includes(s.state) ? this._t(s.state) : s.state);
+    }
+    const k = !e.known ? "idle" : ["on", "open", "unlocked"].includes(s.state) ? "active" : s.state === "off" ? "idle" : "ok";
+    return this._tile(icon, e.name, text, k, e.id);
+  }
+
   _tilesBox(m) {
     const out = [];
-    if (m.door) {
-      const st = m.door.state === "open" ? `${this._t("st_open")} · ${this._since(m.doorSince, m.now)}` : this._t(`st_${m.door.state}`);
-      const k = { open: "open", closed: "ok", opening: "active", closing: "active" }[m.door.state];
-      out.push(this._tile(GA_ICONS[m.door.state], this._t("t_door"), st, k, m.ids.door));
-    } else if (m.ids.door) out.push(this._tile("mdi:garage-variant", this._t("t_door"), this._t("st_offline"), "idle", m.ids.door));
+    // One entity of a role: its generic label ("Door"); several: each its own name.
+    const label = (list, key, item) => (list.length > 1 ? item.name : this._t(key));
+    for (const d of m.doors) out.push(this._doorTile(d, label(m.doors, "t_door", d), m.now));
     if (m.vehicles.length === 1) {
       const v = m.vehicles[0];
       out.push(this._tile(v.parked ? "mdi:car" : "mdi:car-off", v.name, !v.known ? this._t("st_offline") : v.parked ? this._t("v_parked") : this._t("v_away"), v.parked ? "ok" : "idle", v.id));
     }
-    if (m.light != null) out.push(this._tile(m.light ? "mdi:lightbulb-on" : "mdi:lightbulb-outline", this._t("t_light"), this._t(m.light ? "on" : "off"), m.light ? "active" : "idle", m.ids.light));
-    if (m.motion !== undefined) {
-      const st = m.motion == null ? this._t("st_offline") : m.motion === "on" ? this._t("motion_on") : `${this._t("motion_off")} · ${this._since(m.motionSince, m.now)}`;
-      out.push(this._tile("mdi:motion-sensor", this._t("t_motion"), st, m.motion === "on" ? "active" : "idle", m.ids.motion));
+    for (const l of m.lights)
+      out.push(this._tile(l.on ? "mdi:lightbulb-on" : "mdi:lightbulb-outline", label(m.lights, "t_light", l), !l.known ? this._t("st_offline") : this._t(l.on ? "on" : "off"), l.on ? "active" : "idle", l.id));
+    for (const mo of m.motions) {
+      const st = mo.state == null ? this._t("st_offline") : mo.state === "on" ? this._t("motion_on") : `${this._t("motion_off")} · ${this._since(mo.since, m.now)}`;
+      out.push(this._tile("mdi:motion-sensor", label(m.motions, "t_motion", mo), st, mo.state === "on" ? "active" : "idle", mo.id));
     }
     if (m.ids.co) {
       const v = m.co == null ? this._t("st_offline") : this._t(m.coHigh ? "co_high" : "co_ok", { v: `${this._fmt(m.co, 0)} ${m.coUnit}` });
@@ -275,6 +316,7 @@ class GarageCard extends RcCard {
       const k = m.temp == null ? "idle" : m.temp < 12 ? "cold" : m.temp > 30 ? "active" : "ok";
       out.push(this._tile("mdi:thermometer", this._t("t_temperature"), m.temp == null ? this._t("st_offline") : `${this._fmt(m.temp, 1)} ${m.tempUnit}`, k, m.ids.temperature));
     }
+    for (const e of m.extras) out.push(this._extraTile(e));
     return out.length ? `<div class="gts">${out.join("")}</div>` : "";
   }
 
@@ -305,7 +347,7 @@ class GarageCard extends RcCard {
   _draw(m) {
     const c = this._config;
     const status = this._status(m);
-    const parts = [m.state, m.door, m.vehicles, m.light, m.motion, m.co, m.temp, Math.floor(m.now / GA_MIN), this._night(), this._dark()];
+    const parts = [m.state, m.doors, m.vehicles, m.lights, m.motions, m.extras.map((e) => [e.s?.state, e.s?.attributes]), m.co, m.temp, Math.floor(m.now / GA_MIN), this._night(), this._dark()];
     if (!this._changed(parts)) return;
     const sub = this._sub(m);
     const subHtml = c.show_subtitle !== false && sub ? `<div class="subt">${rcEsc(sub)}</div>` : "";
@@ -330,13 +372,15 @@ class GarageCard extends RcCard {
     const m = this._items;
     for (const b of root.querySelectorAll(".gt[data-id], .bay[data-id]") || []) {
       // The light toggles on a tap; every other tile opens its details.
-      if (b.dataset.id === m?.ids?.light) b.addEventListener("click", () => rcCall(this._hass, "homeassistant", "toggle", { entity_id: b.dataset.id }));
+      const toggles = m?.ids?.lights?.includes(b.dataset.id) || m?.extras?.some((e) => e.id === b.dataset.id && GA_TOGGLES.includes(e.id.split(".")[0]));
+      if (toggles) b.addEventListener("click", () => rcCall(this._hass, "homeassistant", "toggle", { entity_id: b.dataset.id }));
       else b.addEventListener("click", () => rcMoreInfo(this, b.dataset.id));
     }
     for (const b of root.querySelectorAll(".act") || []) {
       b.addEventListener("click", () => {
         const act = b.dataset.act;
-        if (act === "light") rcCall(this._hass, "homeassistant", "toggle", { entity_id: m.ids.light });
+        // Several lights: all off when one is on, else all on.
+        if (act === "light") rcCall(this._hass, "homeassistant", m.lights.length > 1 ? (m.light ? "turn_off" : "turn_on") : "toggle", { entity_id: m.lights.length > 1 ? m.lights.map((l) => l.id) : m.lights[0].id });
         else rcCall(this._hass, "cover", act === "close" ? "close_cover" : "open_cover", { entity_id: m.ids.door });
       });
     }
@@ -454,11 +498,12 @@ class GarageCard extends RcCard {
 const gaSchema = (booleans) => (lang) => [
   { name: "title", selector: { text: {} } },
   { name: "area", selector: { area: {} } },
-  { name: "door", selector: { entity: { domain: ["cover", "binary_sensor"] } } },
-  { name: "light", selector: { entity: { domain: ["light", "switch"] } } },
-  { name: "motion", selector: { entity: { domain: "binary_sensor" } } },
+  { name: "door", selector: { entity: { domain: ["cover", "binary_sensor"], multiple: true } } },
+  { name: "light", selector: { entity: { domain: ["light", "switch"], multiple: true } } },
+  { name: "motion", selector: { entity: { domain: "binary_sensor", multiple: true } } },
   { name: "co", selector: { entity: { domain: "sensor" } } },
   { name: "temperature", selector: { entity: { domain: "sensor" } } },
+  { name: "entities", selector: { entity: { multiple: true } } },
   { name: "co_threshold", selector: { number: { min: 5, max: 400, step: 5, mode: "box", unit_of_measurement: "ppm" } } },
   { name: "navigation_path", selector: { navigation: {} } },
   ...rcBooleans(...booleans),
@@ -469,11 +514,12 @@ const gaSchema = (booleans) => (lang) => [
   ...rcAdvanced(GA_I18N, lang, "language"),
 ];
 
-const GA_HELPERS = ["area", "door", "light", "co_threshold", "zoom", "language"];
+const GA_HELPERS = ["area", "door", "light", "entities", "co_threshold", "zoom", "language"];
 
 const GarageCardEditor = rcEditor({
   card: GarageCard,
   helpers: GA_HELPERS,
+  multi: ["door", "light", "motion"],
   schema: gaSchema(["show_title", "show_subtitle", "show_actions", "illustration", "animations"]),
 });
 
@@ -489,15 +535,17 @@ class GarageMiniCard extends rcMini(GarageCard, "garage-mini-card", "") {
 
   _drawMini(m) {
     const night = this._night();
-    if (!this._changed(["mini", m.state, m.door, m.vehicles, m.light, Math.floor(m.now / GA_MIN), night, this._dark()])) return;
+    if (!this._changed(["mini", m.state, m.doors, m.vehicles, m.light, Math.floor(m.now / GA_MIN), night, this._dark()])) return;
     const status = this._status(m);
     const chip = (text, id) => `<button class="r" data-id="${rcEsc(id || "")}" title="${rcEsc(text)}"><span>${rcEsc(text)}</span></button>`;
     const chips = m.none
       ? chip(this._t("no_garage"))
       : [
           m.door && chip(m.door.state === "open" ? `${this._t("st_open")} · ${this._since(m.doorSince, m.now)}` : this._t(`st_${m.door.state}`), m.ids.door),
+          // The other doors, when not closed.
+          ...m.doors.slice(1).filter((d) => d.door && d.door.state !== "closed").map((d) => chip(`${d.name} · ${this._t(`st_${d.door.state}`)}`, d.id)),
           ...m.vehicles.map((v) => chip(`${v.name} · ${v.parked ? this._t("v_parked") : this._t("v_away")}`, v.id)),
-          m.light && chip(this._t("light_on"), m.ids.light),
+          m.light && chip(this._t("light_on"), m.lights.find((l) => l.on).id),
         ]
           .filter(Boolean)
           .join("");
@@ -518,6 +566,7 @@ class GarageMiniCard extends rcMini(GarageCard, "garage-mini-card", "") {
 const GarageMiniCardEditor = rcEditor({
   card: GarageMiniCard,
   helpers: GA_HELPERS,
+  multi: ["door", "light", "motion"],
   schema: gaSchema(["show_title", "show_subtitle", "show_actions", "illustration", "animations", "zoom"]),
 });
 

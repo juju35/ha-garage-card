@@ -34,8 +34,11 @@ test("discovery: the area's door, light, motion, CO and temperature, no diagnost
   const h = makeHass();
   assert.deepEqual(json(ga.gaEntities(h, AREA)), {
     door: "cover.garage_door",
+    doors: ["cover.garage_door"],
     light: "light.garage",
+    lights: ["light.garage"],
     motion: "binary_sensor.garage_motion",
+    motions: ["binary_sensor.garage_motion"],
     co: "sensor.garage_co",
     temperature: "sensor.garage_temperature",
   });
@@ -234,4 +237,75 @@ test("the minutes go on: the card draws again every minute, and stops once detac
   assert.equal(ga.window.intervals.size, 1);
   card.disconnectedCallback();
   assert.equal(ga.window.intervals.size, 0);
+});
+
+// A garage with two doors, two lights, two motion sensors and a plug (ha-garage-card#5).
+const multiHass = () => {
+  const h = makeHass({ door: "closed", position: 0, light: "off" });
+  const add = (id, state, attributes = {}, last_changed = "2026-11-22T12:30:00Z") => {
+    h.states[id] = { entity_id: id, state, attributes, last_changed };
+    h.entities[id] = { platform: "zha", area_id: "garage" };
+  };
+  add("binary_sensor.side_door", "on", { device_class: "door", friendly_name: "Side door" });
+  add("light.workbench", "on", { friendly_name: "Workbench" });
+  add("binary_sensor.garage_presence", "on", { device_class: "presence", friendly_name: "Back corner" });
+  add("switch.compressor", "on", { friendly_name: "Compressor" });
+  add("sensor.compressor_power", "812", { device_class: "power", unit_of_measurement: "W", friendly_name: "Compressor power" });
+  return h;
+};
+
+test("several doors, lights and motion sensors: one tile each, by name; the area finds every light and sensor", () => {
+  const h = multiHass();
+  const ids = ga.gaEntities(h, AREA);
+  assert.deepEqual(json(ids.lights), ["light.garage", "light.workbench"]);
+  assert.deepEqual(json(ids.motions), ["binary_sensor.garage_motion", "binary_sensor.garage_presence"]);
+  assert.deepEqual(json(ids.doors), ["cover.garage_door"], "found in an area: one door");
+  assert.deepEqual(json(ga.gaEntities(h, { door: ["cover.garage_door", { entity: "binary_sensor.side_door", name: "Side" }] }).doors), ["cover.garage_door", "binary_sensor.side_door"]);
+  const card = make("garage-card", { ...AREA, door: ["cover.garage_door", { entity: "binary_sensor.side_door", name: "Side" }] }, h);
+  const out = html(card);
+  assert.match(out, /<ha-card class="lvl-closed">/, "the first door makes the state");
+  for (const t of ["Garage door", "Side", "Garage light", "Workbench", "Back corner"]) assert.match(out, new RegExp(`class="gn">${t}<`), t);
+  assert.doesNotMatch(out, /class="gn">Light</, "several lights: their own names");
+  assert.match(out, /Closed · 3 min/, "a closed door: since when");
+  assert.match(out, /Open · 2 h/);
+  assert.match(out, /L172 80 H86 Z/, "one light on: the cone");
+  const mini = make("garage-mini-card", { ...AREA, door: ["cover.garage_door", { entity: "binary_sensor.side_door", name: "Side" }] }, h);
+  assert.match(html(mini), /Side · Open/);
+  assert.match(html(mini), /Light on/);
+});
+
+test("other entities: a tile each with its state, a tap toggles a switch and opens a sensor", () => {
+  const h = multiHass();
+  const card = make("garage-card", { ...AREA, entities: ["switch.compressor", { entity: "sensor.compressor_power", name: "Power", icon: "mdi:gauge" }, "sensor.gone"] }, h);
+  const out = html(card);
+  assert.match(out, /mdi:power-plug.*class="gn">Compressor<\/span><span class="gs">On</);
+  assert.match(out, /mdi:gauge.*class="gn">Power<\/span><span class="gs">812 W</);
+  assert.match(out, /class="gn">sensor\.gone<\/span><span class="gs">Unavailable</);
+  const events = [];
+  card.dispatchEvent = (e) => events.push(e.detail?.entityId);
+  const node = (dataset) => ({ dataset, addEventListener(_t, fn) { this.fn = fn; } });
+  const tiles = [node({ id: "switch.compressor" }), node({ id: "sensor.compressor_power" }), node({ id: "light.workbench" })];
+  const acts = [node({ act: "light" })];
+  card.shadowRoot.querySelectorAll = (s) => (s.startsWith(".gt") ? tiles : s === ".act" ? acts : []);
+  card._bindAfter(card.shadowRoot);
+  for (const n of [...tiles, ...acts]) n.fn();
+  assert.deepEqual(events, ["sensor.compressor_power"]);
+  assert.deepEqual(json(h.calls), [
+    ["homeassistant", "toggle", { entity_id: "switch.compressor" }],
+    ["homeassistant", "toggle", { entity_id: "light.workbench" }],
+    ["homeassistant", "turn_off", { entity_id: ["light.garage", "light.workbench"] }],
+  ]);
+});
+
+test("the editor edits door, light and motion as lists, and writes a list of one as its id", () => {
+  const ed = new (ga.customElements.get("garage-card-editor"))();
+  ed.setConfig({ type: "custom:garage-card", light: "light.garage", motion: [{ entity: "binary_sensor.garage_motion", name: "Back" }] });
+  ed.hass = makeHass();
+  const form = ed.children[0];
+  assert.deepEqual(json(form.data.light), ["light.garage"]);
+  assert.deepEqual(json(form.data.motion), ["binary_sensor.garage_motion"]);
+  let out;
+  ed.dispatchEvent = (e) => (out = e.detail.config);
+  form.listeners["value-changed"]({ detail: { value: { type: "custom:garage-card", light: ["light.garage"], motion: ["binary_sensor.garage_motion", "binary_sensor.x"], entities: ["switch.compressor"] } } });
+  assert.deepEqual(json(out), { type: "custom:garage-card", light: "light.garage", motion: [{ entity: "binary_sensor.garage_motion", name: "Back" }, "binary_sensor.x"], entities: ["switch.compressor"] });
 });

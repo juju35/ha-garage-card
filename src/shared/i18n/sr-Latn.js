@@ -60,6 +60,8 @@ export default {
     ed_motion: "Pokret",
     ed_co: "Ugljen-monoksid",
     ed_temperature: "Temperatura",
+    ed_entities: "Ostali entiteti",
+    ed_entities_helper: "Utičnice, senzori…: po jedna pločica",
     ed_co_threshold: "Prag CO uzbune",
     ed_co_threshold_helper: "Od ovog nivoa kartica postaje crvena (podrazumevano 35 ppm)",
     ed_show_subtitle: "Prikaži podnaslov",
