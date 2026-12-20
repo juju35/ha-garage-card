@@ -1,0 +1,16 @@
+// Renders the garage cards with the mock garage and saves the README screenshots.
+// Usage: npm install && npm run build && node scripts/screenshots/garage.mjs
+import { pair, shoot } from "./harness.mjs";
+import { pageScript, setup } from "./mock.mjs";
+
+// Stills: animations: false holds the door still, so a capture only changes when the card does.
+const still = (file, s) => pair(file, { ...s, config: { animations: false, ...s.config } });
+const scenes = ["open", "closed", "two", "co"].flatMap((scene) => still(scene, { scene }));
+await shoot({ prefix: "garage", tag: "garage-card", shots: [...scenes, ...still("narrow", { scene: "open", width: 300 })], setup, ws: pageScript() });
+await shoot({
+  prefix: "garage-mini",
+  tag: "garage-mini-card",
+  shots: [...still("open", { scene: "open" }), ...still("closed", { scene: "closed" }), ...still("zoom", { scene: "open", open: ".zoom" })],
+  setup,
+  ws: pageScript(),
+});
