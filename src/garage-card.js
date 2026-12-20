@@ -21,12 +21,21 @@ const GA_OFF = ["unavailable", "unknown"];
 // cut there, or the text block leaves the banner or runs over its ground strip, the pill keeps its dot alone, on the
 // title row (its label stays in title and aria-label). A card of 200 px or less shows the dot alone anyway (CSS).
 // A text's whole width (px, fractional), cut or not: measured by a range, which neither the ellipsis nor the box clips.
+// The text's natural width first: the element let out of its flex box for one measure (WebKit reports a cut title's
+// range and scrollWidth at its cut width, so the title seemed to fit beside the pill).
+const gaNatural = (el) => {
+  const css = el.style.cssText;
+  el.style.cssText = `${css};flex:none;width:max-content;max-width:none;min-width:0;overflow:visible`;
+  const w = el.getBoundingClientRect().width;
+  el.style.cssText = css;
+  return w;
+};
 const gaTextWidth = (el) => {
-  let w = 0;
+  let w = gaNatural(el);
   try {
     const range = el.ownerDocument.createRange();
     range.selectNodeContents(el);
-    w = range.getBoundingClientRect().width;
+    w = Math.max(w, range.getBoundingClientRect().width);
   } catch {
     // No range (an old engine): the box's measures below.
   }
@@ -84,6 +93,10 @@ class GarageCard extends RcCard {
       this._sig = null;
       this._render();
     }, GA_MIN);
+    // The web fonts loaded after the first measure: the title and the pill are measured again with them.
+    this._onFonts ??= () => this._fitPill();
+    document.fonts?.addEventListener?.("loadingdone", this._onFonts);
+    document.fonts?.ready?.then?.(this._onFonts);
     // A new width: the status pill is fitted again (in the next frame, and only for a new width).
     if (typeof ResizeObserver !== "function") return;
     this._resize ??= new ResizeObserver((entries) => {
@@ -100,6 +113,7 @@ class GarageCard extends RcCard {
     super.disconnectedCallback?.();
     clearInterval(this._timer);
     this._timer = undefined;
+    document.fonts?.removeEventListener?.("loadingdone", this._onFonts);
     this._resize?.disconnect();
     this._fitWidth = undefined;
     if (this._fitFrame) cancelAnimationFrame(this._fitFrame);
