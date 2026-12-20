@@ -60,6 +60,8 @@ export default {
     ed_motion: "Bewegung",
     ed_co: "Kohlenmonoxid",
     ed_temperature: "Temperatur",
+    ed_entities: "Weitere Entitäten",
+    ed_entities_helper: "Steckdosen, Sensoren…: je eine Kachel",
     ed_co_threshold: "CO-Alarmschwelle",
     ed_co_threshold_helper: "Ab diesem Wert wird die Karte rot (standardmäßig 35 ppm)",
     ed_show_subtitle: "Untertitel anzeigen",

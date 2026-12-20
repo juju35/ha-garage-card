@@ -60,6 +60,8 @@ export default {
     ed_motion: "Kustība",
     ed_co: "Tvana gāze",
     ed_temperature: "Temperatūra",
+    ed_entities: "Citas entītijas",
+    ed_entities_helper: "Kontaktligzdas, sensori…: katrai sava flīze",
     ed_co_threshold: "CO trauksmes slieksnis",
     ed_co_threshold_helper: "No šī līmeņa kartīte kļūst sarkana (pēc noklusējuma 35 ppm)",
     ed_show_subtitle: "Rādīt apakšvirsrakstu",

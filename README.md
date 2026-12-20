@@ -27,13 +27,14 @@ An illustrated Lovelace card for your **garage**: the door (open for how long, o
 
 ## Features
 
-- **The door**: open (and for how long), closed, opening or closing, from a garage door cover (its position raises the door in the scene) or from a door contact sensor
+- **The doors**: open (and for how long), closed (and since when), opening or closing, from a garage door cover (its position raises the door in the scene) or from a door contact sensor; several doors get a tile each, the first one is drawn in the scene
 - **The vehicles inside**: one tile for a single vehicle; with two vehicles or more, a **Parking bays** section with one bay each, parked (since when) or free; a vehicle is any device tracker, person or binary sensor (`home` / `on` = parked inside)
-- **Light, motion, CO, temperature**: one tile each, only for what the garage has; a tap on the light's tile turns it on or off, the other tiles open their details
+- **Lights, motion, CO, temperature**: one tile each, only for what the garage has, several lights and motion sensors included; a tap on a light's tile turns it on or off, the other tiles open their details
+- **Other entities**: plugs, switches, sensors… listed in `entities`, a tile each with its state; a tap turns a switch, light, fan or input boolean on or off, and opens any other entity's details
 - **Carbon monoxide alert**: from `co_threshold` (35 ppm by default) the card turns red, its badge and status pill too
 - **Buttons**: *Open door* / *Close door* for a garage door cover, *Light* (tinted while on); outlined, never filled
 - **Illustrated header**: the house with its tiled roof and gutter, the sectional door raised to its position, the workbench and the tool board inside, the cars parked seen from the front, the ceiling light's cone while the light is on; the door slides while it opens or closes; by night (the dark theme) the scene dims and the lamps glow
-- **Auto-discovery**: give an `area` and the card finds the garage door, light, motion, CO and temperature entities of that area (an entity's own area or its device's); every role can also be set by hand
+- **Auto-discovery**: give an `area` and the card finds the garage door, every light and motion sensor, the CO and temperature entities of that area (an entity's own area or its device's); every role can also be set by hand
 - **Mini card**: the illustrated header with the door's state, the vehicles and the light as chips; its zoom button opens the full card in place
 - Visual editor for both cards, light and dark themes, 22 languages, no external dependency
 
@@ -100,9 +101,20 @@ vehicles:
 # Every entity set by hand, two vehicles: the parking bays
 type: custom:garage-card
 title: Double garage
-door: cover.garage_door
-light: light.garage
-motion: binary_sensor.garage_motion
+door:
+  - cover.garage_door
+  - entity: binary_sensor.side_door
+    name: Side door
+light:
+  - light.garage
+  - light.workbench
+motion:
+  - binary_sensor.garage_motion
+  - binary_sensor.garage_back_presence
+entities:
+  - switch.compressor
+  - entity: sensor.compressor_power
+    name: Compressor power
 co: sensor.garage_carbon_monoxide
 temperature: sensor.garage_temperature
 co_threshold: 50
@@ -118,16 +130,17 @@ area: garage
 
 | Option | Type | Default | Description |
 |---|---|---|---|
-| `area` | string | | Both: the area whose garage door, light, motion, CO and temperature entities are used when not set below |
+| `area` | string | | Both: the area whose garage door, lights, motion sensors, CO and temperature entities are used when not set below |
 | `title` | string | `Garage` | Card title |
 | `show_title` | boolean | `true` | Both: show the title |
 | `show_subtitle` | boolean | `true` | Both: how long the door has been open, or what is inside, under the title |
 | `navigation_path` | string | | Both: a tap on the header opens this dashboard path |
-| `door` | string | found in `area` | Both: a garage door `cover` (class `garage`, `gate` or `door`), or a door contact `binary_sensor` (`on` = open) |
-| `light` | string | found in `area` | Both: a `light` or a `switch` |
-| `motion` | string | found in `area` | A motion, occupancy or presence `binary_sensor` |
+| `door` | string or list | found in `area` | Both: a garage door `cover` (class `garage`, `gate` or `door`), or a door contact `binary_sensor` (`on` = open); a list for several doors, each an entity id or `{ entity, name }` — the first one is drawn and makes the card's state |
+| `light` | string or list | every light in `area` | Both: a `light` or a `switch`, or a list of them (entity ids or `{ entity, name }`); the *Light* button turns them all off when one is on, else all on |
+| `motion` | string or list | every motion sensor in `area` | A motion, occupancy or presence `binary_sensor`, or a list of them (entity ids or `{ entity, name }`) |
 | `co` | string | found in `area` | A carbon monoxide `sensor` (ppm) |
 | `temperature` | string | found in `area` | A temperature `sensor` |
+| `entities` | list | | Other entities (plugs, switches, sensors…), each an entity id or `{ entity, name, icon }`: a tile each; the editor picks the ids, `name` and `icon` are YAML only |
 | `vehicles` | list | | YAML only. Both: the vehicles, each an entity id or `{ entity, name }`: a device tracker or a person (`home` = parked inside) or a binary sensor (`on`); two or more show the parking bays |
 | `co_threshold` | number | `35` | Both: the CO level (ppm) from which the card turns red |
 | `show_actions` | boolean | `true` | The *Open / Close door* and *Light* buttons |
@@ -165,11 +178,11 @@ area: garage
 
 ## How it works
 
-- **Entities**: each role's option, else the first entity of the right domain and device class in `area` (an entity's own area or its device's), hidden and diagnostic entities left out; without an area, an entity whose id or name says *garage*
-- **Door**: a cover's state (`open`, `opening`, `closing`, `closed`) and its `current_position`; a contact sensor is open when `on`; the time since its last change shows while it is open, and goes on every minute
+- **Entities**: each role's option, else the entity of the right domain and device class in `area` (the first door, every light — else the first switch — and every motion sensor) (an entity's own area or its device's), hidden and diagnostic entities left out; without an area, an entity whose id or name says *garage*
+- **Door**: a cover's state (`open`, `opening`, `closing`, `closed`) and its `current_position`; a contact sensor is open when `on`; the time since its last change shows while it is open and once it is closed (when it was last closed), and goes on every minute
 - **Vehicles**: parked inside when their entity reads `home`, `on`, `parked` or `present`; a bay shows the time it was parked
 - **Status**: CO alert (red) above `co_threshold`, else opening / closing (amber), open (blue), closed (green), unavailable (grey)
-- **Actions**: the door buttons call `cover.open_cover` / `cover.close_cover`, the light's button and tile `homeassistant.toggle`; every other tile opens the entity's details
+- **Actions**: the door buttons call `cover.open_cover` / `cover.close_cover`, a light's tile and the button for one light `homeassistant.toggle` (several lights: `homeassistant.turn_off` / `turn_on` on all of them), a switch, fan or input boolean of `entities` `homeassistant.toggle`; every other tile opens the entity's details
 
 ## Development
 

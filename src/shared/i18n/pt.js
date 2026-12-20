@@ -60,6 +60,8 @@ export default {
     ed_motion: "Movimento",
     ed_co: "Monóxido de carbono",
     ed_temperature: "Temperatura",
+    ed_entities: "Outras entidades",
+    ed_entities_helper: "Tomadas, sensores…: um mosaico cada",
     ed_co_threshold: "Limiar de alerta de CO",
     ed_co_threshold_helper: "A partir deste nível o cartão fica vermelho (35 ppm por omissão)",
     ed_show_subtitle: "Mostrar o subtítulo",

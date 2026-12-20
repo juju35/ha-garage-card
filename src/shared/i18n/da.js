@@ -60,6 +60,8 @@ export default {
     ed_motion: "Bevægelse",
     ed_co: "Kulilte",
     ed_temperature: "Temperatur",
+    ed_entities: "Andre enheder",
+    ed_entities_helper: "Stik, sensorer…: en flise hver",
     ed_co_threshold: "CO-alarmgrænse",
     ed_co_threshold_helper: "Fra dette niveau bliver kortet rødt (35 ppm som standard)",
     ed_show_subtitle: "Vis undertitel",

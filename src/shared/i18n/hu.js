@@ -60,6 +60,8 @@ export default {
     ed_motion: "Mozgás",
     ed_co: "Szén-monoxid",
     ed_temperature: "Hőmérséklet",
+    ed_entities: "További entitások",
+    ed_entities_helper: "Aljzatok, érzékelők…: mindegyik külön csempén",
     ed_co_threshold: "CO-riasztási küszöb",
     ed_co_threshold_helper: "E szinttől a kártya piros lesz (alapértelmezés 35 ppm)",
     ed_show_subtitle: "Alcím megjelenítése",

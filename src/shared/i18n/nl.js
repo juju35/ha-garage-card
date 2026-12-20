@@ -60,6 +60,8 @@ export default {
     ed_motion: "Beweging",
     ed_co: "Koolmonoxide",
     ed_temperature: "Temperatuur",
+    ed_entities: "Andere entiteiten",
+    ed_entities_helper: "Stekkers, sensoren…: elk een tegel",
     ed_co_threshold: "CO-alarmdrempel",
     ed_co_threshold_helper: "Vanaf dit niveau wordt de kaart rood (standaard 35 ppm)",
     ed_show_subtitle: "Ondertitel tonen",

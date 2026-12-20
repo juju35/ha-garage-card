@@ -60,6 +60,8 @@ export default {
     ed_motion: "Mouvement",
     ed_co: "Monoxyde de carbone",
     ed_temperature: "Température",
+    ed_entities: "Autres entités",
+    ed_entities_helper: "Prises, capteurs… : une tuile chacun",
     ed_co_threshold: "Seuil d'alerte CO",
     ed_co_threshold_helper: "À partir de ce niveau la carte passe au rouge (35 ppm par défaut)",
     ed_show_subtitle: "Afficher le sous-titre",

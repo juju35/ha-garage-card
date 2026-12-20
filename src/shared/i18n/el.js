@@ -60,6 +60,8 @@ export default {
     ed_motion: "Κίνηση",
     ed_co: "Μονοξείδιο του άνθρακα",
     ed_temperature: "Θερμοκρασία",
+    ed_entities: "Άλλες οντότητες",
+    ed_entities_helper: "Πρίζες, αισθητήρες…: ένα πλακίδιο για καθένα",
     ed_co_threshold: "Όριο συναγερμού CO",
     ed_co_threshold_helper: "Από αυτό το επίπεδο η κάρτα γίνεται κόκκινη (35 ppm από προεπιλογή)",
     ed_show_subtitle: "Εμφάνιση υπότιτλου",

@@ -60,6 +60,8 @@ export default {
     ed_motion: "Rörelse",
     ed_co: "Kolmonoxid",
     ed_temperature: "Temperatur",
+    ed_entities: "Andra entiteter",
+    ed_entities_helper: "Uttag, sensorer…: en ruta var",
     ed_co_threshold: "CO-larmgräns",
     ed_co_threshold_helper: "Från denna nivå blir kortet rött (35 ppm som standard)",
     ed_show_subtitle: "Visa underrubrik",

@@ -14,30 +14,53 @@ export const gaAreaOf = (hass, id) => {
   return e?.area_id || hass.devices?.[e?.device_id]?.area_id || null;
 };
 
-// The first entity of `domains` whose device class is one of `classes` (any when empty): in `area` when set, else one
-// whose id or name says "garage". Hidden entities and config / diagnostic ones are left out.
-export const gaFind = (hass, area, domains, classes, { anywhere = false } = {}) =>
-  Object.keys(hass.states || {}).find((id) => {
-    if (!domains.includes(id.split(".")[0])) return false;
-    const e = hass.entities?.[id];
-    if (e?.hidden || e?.hidden_by || e?.entity_category) return false;
-    const st = hass.states[id];
-    if (classes.length && !classes.includes(st.attributes?.device_class)) return false;
-    if (area) return gaAreaOf(hass, id) === area;
-    return anywhere || /garage/i.test(`${id} ${st.attributes?.friendly_name || ""}`);
-  });
+// Whether `id` is one of `domains` with a device class in `classes` (any when empty): in `area` when set, else whose
+// id or name says "garage". Hidden entities and config / diagnostic ones are left out.
+const gaMatch = (hass, id, area, domains, classes, anywhere) => {
+  if (!domains.includes(id.split(".")[0])) return false;
+  const e = hass.entities?.[id];
+  if (e?.hidden || e?.hidden_by || e?.entity_category) return false;
+  const st = hass.states[id];
+  if (classes.length && !classes.includes(st.attributes?.device_class)) return false;
+  if (area) return gaAreaOf(hass, id) === area;
+  return anywhere || /garage/i.test(`${id} ${st.attributes?.friendly_name || ""}`);
+};
 
-// The garage's entities: each role's option, else found in `area` (or by its name).
+// The first entity of `domains` whose device class is one of `classes` (see gaMatch).
+export const gaFind = (hass, area, domains, classes, { anywhere = false } = {}) =>
+  Object.keys(hass.states || {}).find((id) => gaMatch(hass, id, area, domains, classes, anywhere));
+
+// Every such entity.
+export const gaFindAll = (hass, area, domains, classes) => Object.keys(hass.states || {}).filter((id) => gaMatch(hass, id, area, domains, classes, false));
+
+// An option that takes one entity or a list of them, each an id or `{ entity, name, icon }`: the items, as objects.
+export const gaItems = (v) =>
+  (Array.isArray(v) ? v : v ? [v] : []).map((e) => (typeof e === "string" ? { entity: e } : e)).filter((e) => typeof e?.entity === "string" && e.entity);
+
+// The garage's entities: each role's option, else found in `area` (or by its name). `doors`, `lights` and `motions`
+// list every entity of their role (`door`, `light`, `motion` are the first ones: the door drawn in the scene); a
+// role's option can name several. Found in an area: one door, every light (else the first switch), every motion sensor.
 export const gaEntities = (hass, c) => {
   const a = c.area || null;
+  const ids = (v) => gaItems(v).map((e) => e.entity);
+  const doors = c.door ? ids(c.door) : [gaFind(hass, a, ["cover"], ["garage", "gate", "door"]) || gaFind(hass, a, ["binary_sensor"], ["garage_door", "door", "opening"])].filter(Boolean);
+  const found = gaFindAll(hass, a, ["light"], []);
+  const lights = c.light ? ids(c.light) : found.length ? found : [gaFind(hass, a, ["switch"], [])].filter(Boolean);
+  const motions = c.motion ? ids(c.motion) : gaFindAll(hass, a, ["binary_sensor"], ["motion", "occupancy", "presence"]);
   return {
-    door: c.door || gaFind(hass, a, ["cover"], ["garage", "gate", "door"]) || gaFind(hass, a, ["binary_sensor"], ["garage_door", "door", "opening"]),
-    light: c.light || gaFind(hass, a, ["light"], []) || gaFind(hass, a, ["switch"], []),
-    motion: c.motion || gaFind(hass, a, ["binary_sensor"], ["motion", "occupancy", "presence"]),
+    door: doors[0],
+    doors,
+    light: lights[0],
+    lights,
+    motion: motions[0],
+    motions,
     co: c.co || gaFind(hass, a, ["sensor"], ["carbon_monoxide"]),
     temperature: c.temperature || gaFind(hass, a, ["sensor"], ["temperature"]),
   };
 };
+
+// The names and icons given in the role options and `entities`, by entity id.
+export const gaLabels = (c) => Object.fromEntries(["door", "light", "motion", "entities"].flatMap((k) => gaItems(c[k])).map((e) => [e.entity, e]));
 
 // The vehicles of the config: entity ids or { entity, name }.
 export const gaVehicles = (c) =>

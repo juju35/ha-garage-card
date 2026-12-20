@@ -60,6 +60,8 @@ export default {
     ed_motion: "Mișcare",
     ed_co: "Monoxid de carbon",
     ed_temperature: "Temperatură",
+    ed_entities: "Alte entități",
+    ed_entities_helper: "Prize, senzori…: câte o dală fiecare",
     ed_co_threshold: "Prag de alertă CO",
     ed_co_threshold_helper: "De la acest nivel cardul devine roșu (35 ppm implicit)",
     ed_show_subtitle: "Afișează subtitlul",

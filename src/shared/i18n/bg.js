@@ -60,6 +60,8 @@ export default {
     ed_motion: "Движение",
     ed_co: "Въглероден оксид",
     ed_temperature: "Температура",
+    ed_entities: "Други обекти",
+    ed_entities_helper: "Контакти, сензори…: по една плочка",
     ed_co_threshold: "Праг на CO тревога",
     ed_co_threshold_helper: "От това ниво картата става червена (35 ppm по подразбиране)",
     ed_show_subtitle: "Покажи подзаглавието",

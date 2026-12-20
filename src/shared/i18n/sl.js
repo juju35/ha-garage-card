@@ -60,6 +60,8 @@ export default {
     ed_motion: "Gibanje",
     ed_co: "Ogljikov monoksid",
     ed_temperature: "Temperatura",
+    ed_entities: "Druge entitete",
+    ed_entities_helper: "Vtičnice, senzorji…: vsaka svojo ploščico",
     ed_co_threshold: "Prag alarma CO",
     ed_co_threshold_helper: "Od te ravni postane kartica rdeča (privzeto 35 ppm)",
     ed_show_subtitle: "Prikaži podnaslov",

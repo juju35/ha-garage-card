@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.0 - 2026-12-20
+
+### Features
+- **Several doors, lights and motion sensors** (#5): `door`, `light` and `motion` take a list (entity ids or `{ entity, name }`), a tile each with its own name; the first door is drawn in the scene and makes the card's state, the other doors show as chips on the mini card while they are not closed. Found in an `area`: every light and every motion sensor. The *Light* button turns all the lights off when one is on, else all on.
+- **Other entities** (#5): `entities` lists plugs, switches, sensors…, a tile each with its state; a tap turns a switch, light, fan or input boolean on or off, and opens any other entity's details.
+- **When the door was last closed** (#5): a closed door's tile shows since when, as the motion tile does.
+- The visual editor picks several doors, lights and motion sensors, and the other entities.
+
 ## 1.0.0 - 2026-12-20
 
 ### Features
