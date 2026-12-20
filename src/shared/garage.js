@@ -139,4 +139,3 @@ export const gaScene = ({ night, open, moving, light, cars, animate, uid }) => {
   const dim = `<filter id="ga${uid}n"><feComponentTransfer><feFuncR type="linear" slope=".5"/><feFuncG type="linear" slope=".55"/><feFuncB type="linear" slope=".68"/></feComponentTransfer></filter>`;
   return `<defs>${dim}</defs><g filter="url(#ga${uid}n)">${base}</g>${glow}`;
 };
-

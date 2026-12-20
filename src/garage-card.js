@@ -109,7 +109,7 @@ class GarageCard extends RcCard {
 
   _time(t) {
     try {
-      return gaIntl(Intl.DateTimeFormat, this._lang(), { hour: "2-digit", minute: "2-digit" }).format(new Date(t));
+      return gaIntl(Intl.DateTimeFormat, this._lang(), { hour: "2-digit", minute: "2-digit", timeZone: rcZone(this._hass) }).format(new Date(t));
     } catch {
       return new Date(t).toTimeString().slice(0, 5);
     }
@@ -128,7 +128,8 @@ class GarageCard extends RcCard {
     const h = this._hass;
     const c = this._config;
     const now = Date.now();
-    const ids = gaEntities(h, c);
+    // Looked for again only when the registry, the entity list or the config changes, not at every state update.
+    const ids = rcMemo((this._memo ||= {}), "ids", [h.entities, Object.keys(h.states).length, c], () => gaEntities(h, c));
     const st = (id) => (id ? h.states[id] : undefined);
     const changed = (s) => (s?.last_changed ? new Date(s.last_changed).getTime() : now);
     const doorSt = st(ids.door);
