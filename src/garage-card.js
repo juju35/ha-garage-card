@@ -254,8 +254,19 @@ class GarageCard extends RcCard {
       </div>`;
   }
 
-  // The status pill's place, on the banner and on the classic header (see gaPlacePill).
+  // A pill on a line of its own leaves it for a moment to be measured: the card keeps the height it had before the
+  // drawing meanwhile, or a page scrolled to its end would move up.
   _fitPill() {
+    const { style } = this;
+    if (style) style.minHeight = `${this._fitHeight || 0}px`;
+    this._measurePill();
+    if (!style) return;
+    style.minHeight = "";
+    this._fitHeight = this.offsetHeight;
+  }
+
+  // The status pill's place, on the banner and on the classic header (see gaPlacePill).
+  _measurePill() {
     for (const row of this.shadowRoot?.querySelectorAll?.(".trow") || []) {
       const banner = row.closest(".banner");
       gaPlacePill(banner || row.closest(".head"), row, banner?.querySelector(".ground"));
@@ -385,11 +396,11 @@ class GarageCard extends RcCard {
     for (const b of root.querySelectorAll(".gt[data-id], .bay[data-id]") || []) {
       // The light toggles on a tap; every other tile opens its details.
       const toggles = m?.ids?.lights?.includes(b.dataset.id) || m?.extras?.some((e) => e.id === b.dataset.id && GA_TOGGLES.includes(e.id.split(".")[0]));
-      if (toggles) b.addEventListener("click", () => rcCall(this._hass, "homeassistant", "toggle", { entity_id: b.dataset.id }));
-      else b.addEventListener("click", () => rcMoreInfo(this, b.dataset.id));
+      if (toggles) rcOn(b, "click", () => rcCall(this._hass, "homeassistant", "toggle", { entity_id: b.dataset.id }));
+      else rcOn(b, "click", () => rcMoreInfo(this, b.dataset.id));
     }
     for (const b of root.querySelectorAll(".act") || []) {
-      b.addEventListener("click", () => {
+      rcOn(b, "click", () => {
         const act = b.dataset.act;
         const { light, lights, ids } = this._items;
         // Several lights: all off when one is on, else all on.
@@ -571,7 +582,7 @@ class GarageMiniCard extends rcMini(GarageCard, "garage-mini-card", "") {
     if (!drawn) return;
     const root = this.shadowRoot;
     if (banner && c.navigation_path) rcBindNav(root.querySelector(".head"), c.navigation_path);
-    for (const el of root.querySelectorAll(".r[data-id]")) if (el.dataset.id) el.addEventListener("click", () => rcMoreInfo(this, el.dataset.id));
+    for (const el of root.querySelectorAll(".r[data-id]")) if (el.dataset.id) rcOn(el, "click", () => rcMoreInfo(this, el.dataset.id));
     this._fitPill();
   }
 }
