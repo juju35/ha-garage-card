@@ -142,7 +142,7 @@ area: garage
 | `co` | string | found in `area` | A carbon monoxide `sensor` (ppm) |
 | `temperature` | string | found in `area` | A temperature `sensor` |
 | `entities` | list | | Other entities (plugs, switches, sensors…), each an entity id or `{ entity, name, icon }`: a tile each; the editor picks the ids, `name` and `icon` are YAML only |
-| `vehicles` | list | | YAML only. Both: the vehicles, each an entity id or `{ entity, name, car, paint }` (`car`, `paint`: a [car of the catalogue](#a-car-of-the-catalogue), in the visual editor once the vehicle is listed): a device tracker or a person (`home` = parked inside) or a binary sensor (`on`); two or more show the parking bays |
+| `vehicles` | list | | YAML only. Both: the vehicles, each an entity id or `{ entity, name, model, paint }` (`model`, `paint`: a [car of the catalogue](#a-car-of-the-catalogue), in the visual editor once the vehicle is listed): a device tracker or a person (`home` = parked inside) or a binary sensor (`on`); two or more show the parking bays |
 | `co_threshold` | number | `35` | Both: the CO level (ppm) from which the card turns red |
 | `show_actions` | boolean | `true` | The *Open / Close door* and *Light* buttons |
 | `illustration` | boolean | `true` | Both: the illustrated header (`false`: the classic header) |
@@ -163,10 +163,10 @@ area: garage
 vehicles:
   - entity: device_tracker.family_car
     name: Family car
-    car: renault-espace
+    model: renault-espace
   - entity: device_tracker.van
     name: Van
-    car: renault-captur
+    model: renault-captur
     paint: "#335688"          # optional: the drawing's own paint by default
 ```
 
@@ -196,7 +196,7 @@ The drawings are served by [jsDelivr](https://www.jsdelivr.com): the card loads 
 | <img src="https://raw.githubusercontent.com/juju35/ha-garage-card/main/screenshots/garage-opening.gif" alt="Door opening" width="400"> |
 | <img src="https://raw.githubusercontent.com/juju35/ha-garage-card/main/screenshots/garage-opening-dark.gif" alt="Door opening, dark" width="400"> |
 
-**A car of the catalogue** (`car`):
+**A car of the catalogue** (`model`):
 
 | Light | Dark |
 |---|---|

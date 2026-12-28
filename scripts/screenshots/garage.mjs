@@ -11,7 +11,7 @@ const scenes = ["open", "closed", "two", "co", "more"].flatMap((scene) => still(
 // Two cars of the catalogue, both parked inside.
 const catalogue = still("catalogue", {
   scene: "both",
-  config: { vehicles: [{ entity: "device_tracker.family_car", name: "Family car", car: "renault-espace" }, { entity: "device_tracker.van", name: "Van", car: "renault-captur", paint: "#335688" }] },
+  config: { vehicles: [{ entity: "device_tracker.family_car", name: "Family car", model: "renault-espace" }, { entity: "device_tracker.van", name: "Van", model: "renault-captur", paint: "#335688" }] },
 });
 await shoot({ prefix: "garage", tag: "garage-card", shots: [...scenes, ...catalogue, ...still("narrow", { scene: "open", width: 300 })], setup, ws: pageScript() });
 await shoot({
