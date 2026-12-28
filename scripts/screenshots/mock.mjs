@@ -12,6 +12,7 @@ const SCENES = {
   open: { door: "open", position: 100, light: "on", co: "4", cars: ["home"] },
   closed: { door: "closed", position: 0, light: "off", co: "3", cars: ["home"] },
   two: { door: "open", position: 100, light: "on", co: "5", cars: ["home", "not_home"] },
+  both: { door: "open", position: 100, light: "on", co: "5", cars: ["home", "home"] },
   opening: { door: "opening", position: 45, light: "on", co: "4", cars: ["home"] },
   co: { door: "open", position: 100, light: "on", co: "62", cars: ["home"] },
   more: { door: "closed", position: 0, light: "on", co: "3", cars: ["home"], more: true },
