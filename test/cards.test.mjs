@@ -110,13 +110,13 @@ test("two vehicles: one bay each, parked or free, and two cars in the scene", ()
 });
 
 test("the scene follows the state: the door's height, the light's cone, the night", () => {
-  const open = ga.gaScene({ night: false, open: 1, light: true, cars: 1, animate: false, uid: "a" });
-  const closed = ga.gaScene({ night: false, open: 0, light: false, cars: 0, animate: false, uid: "b" });
+  const open = ga.gaScene({ night: false, open: 1, light: true, cars: [{}], animate: false, uid: "a" });
+  const closed = ga.gaScene({ night: false, open: 0, light: false, cars: [], animate: false, uid: "b" });
   assert.match(open, /class="door" transform="translate\(0 -21\.0\)"/);
   assert.match(closed, /class="door" transform="translate\(0 -0\.0\)"/);
   assert.match(open, /L172 80 H86 Z/, "the light's cone");
   assert.doesNotMatch(closed, /L172 80 H86 Z/);
-  const night = ga.gaScene({ night: true, open: 1, light: true, cars: 1, animate: false, uid: "c" });
+  const night = ga.gaScene({ night: true, open: 1, light: true, cars: [{}], animate: false, uid: "c" });
   assert.match(night, /<g filter="url\(#gacn\)">/, "everything dimmed but the lights");
   const card = make("garage-card", AREA, makeHass({ themes: { darkMode: true } }));
   assert.match(html(card), /<ha-card class="lvl-open dk">/);

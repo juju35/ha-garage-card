@@ -9,6 +9,8 @@ import "./i18n-helpers.js";
 import "./garage.js";
 import "./helpers.js";
 import "./zone.js";
+import "./catalogue.js";
+import "./car-picker.js";
 import "./base-card.js";
 import "./mini-cards.js";
 import "./common-styles.js";

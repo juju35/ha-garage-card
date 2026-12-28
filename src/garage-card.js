@@ -160,7 +160,7 @@ class GarageCard extends RcCard {
     const doors = ids.doors.map((id) => ({ id, name: named(id, st(id)), door: gaDoor(st(id)), since: changed(st(id)) }));
     const vehicles = gaVehicles(c).map((v) => {
       const s = st(v.entity);
-      return { id: v.entity, name: v.name || s?.attributes?.friendly_name || v.entity, parked: !!s && GA_PARKED.includes(String(s.state).toLowerCase()), since: changed(s), known: known(s) };
+      return { id: v.entity, car: v.car, paint: v.paint, name: v.name || s?.attributes?.friendly_name || v.entity, parked: !!s && GA_PARKED.includes(String(s.state).toLowerCase()), since: changed(s), known: known(s) };
     });
     const lights = ids.lights.filter((id) => st(id)).map((id) => ({ id, name: named(id, st(id)), on: st(id).state === "on", known: known(st(id)) }));
     // On when one of them is: the ceiling light's cone, the light's button and chip.
@@ -240,7 +240,7 @@ class GarageCard extends RcCard {
     const nav = c.navigation_path;
     const night = this._night();
     const moving = m.door && ["opening", "closing"].includes(m.door.state) ? m.door.state : null;
-    const scene = gaScene({ night, open: m.door?.open, moving, light: m.light === true, cars: m.vehicles.filter((v) => v.parked).length, animate: this._animate(), uid: this._id() });
+    const scene = gaScene({ night, open: m.door?.open, moving, light: m.light === true, cars: m.vehicles.filter((v) => v.parked).map((v) => ({ car: v.car, paint: v.paint, redraw: this._redraw })), animate: this._animate(), uid: this._id() });
     const chip = pill ? `<span class="bpill" title="${rcEsc(pill)}" aria-label="${rcEsc(pill)}"><span class="bdot"></span><span class="bpt">${rcEsc(pill)}</span></span>` : "";
     return `
       <div class="banner${night ? " night" : ""}">
@@ -540,8 +540,23 @@ const gaSchema = (booleans) => (lang) => [
 
 const GA_HELPERS = ["area", "door", "light", "entities", "co_threshold", "zoom", "language"];
 
+// The vehicles of the YAML: which car of the catalogue each one is. A vehicle with nothing but its entity is written as
+// the entity id alone.
+const gaEditorCars = (c, hass) => {
+  const list = gaVehicles(c);
+  return list.map((v, i) => ({
+    name: v.name || hass.states[v.entity]?.attributes?.friendly_name || v.entity,
+    value: gaCarOf(v),
+    write: (value) => {
+      const next = gaWithCar(v, value);
+      return { ...c, vehicles: list.map((x, k) => (k !== i ? x : Object.keys(next).length === 1 ? next.entity : next)) };
+    },
+  }));
+};
+
 const GarageCardEditor = rcEditor({
   card: GarageCard,
+  cars: gaEditorCars,
   helpers: GA_HELPERS,
   multi: ["door", "light", "motion"],
   schema: gaSchema(["show_title", "show_subtitle", "show_actions", "illustration", "animations"]),
@@ -589,6 +604,7 @@ class GarageMiniCard extends rcMini(GarageCard, "garage-mini-card", "") {
 
 const GarageMiniCardEditor = rcEditor({
   card: GarageMiniCard,
+  cars: gaEditorCars,
   helpers: GA_HELPERS,
   multi: ["door", "light", "motion"],
   schema: gaSchema(["show_title", "show_subtitle", "show_actions", "illustration", "animations", "zoom"]),

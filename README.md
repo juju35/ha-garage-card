@@ -6,6 +6,7 @@
 [![Validate](https://github.com/juju35/ha-garage-card/actions/workflows/validate.yml/badge.svg)](https://github.com/juju35/ha-garage-card/actions/workflows/validate.yml)
 [![Lint](https://github.com/juju35/ha-garage-card/actions/workflows/lint.yml/badge.svg)](https://github.com/juju35/ha-garage-card/actions/workflows/lint.yml)
 [![Release](https://img.shields.io/github/v/release/juju35/ha-garage-card)](https://github.com/juju35/ha-garage-card/releases/latest)
+[![jsDelivr](https://data.jsdelivr.com/v1/package/gh/juju35/vehicle-images/badge)](https://www.jsdelivr.com/package/gh/juju35/vehicle-images)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://github.com/juju35/ha-garage-card/blob/main/LICENSE)
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/julienstep9)
 <!-- ha-marketplace:exclude-end -->
@@ -141,7 +142,7 @@ area: garage
 | `co` | string | found in `area` | A carbon monoxide `sensor` (ppm) |
 | `temperature` | string | found in `area` | A temperature `sensor` |
 | `entities` | list | | Other entities (plugs, switches, sensors…), each an entity id or `{ entity, name, icon }`: a tile each; the editor picks the ids, `name` and `icon` are YAML only |
-| `vehicles` | list | | YAML only. Both: the vehicles, each an entity id or `{ entity, name }`: a device tracker or a person (`home` = parked inside) or a binary sensor (`on`); two or more show the parking bays |
+| `vehicles` | list | | YAML only. Both: the vehicles, each an entity id or `{ entity, name, car, paint }` (`car`, `paint`: a [car of the catalogue](#a-car-of-the-catalogue), in the visual editor once the vehicle is listed): a device tracker or a person (`home` = parked inside) or a binary sensor (`on`); two or more show the parking bays |
 | `co_threshold` | number | `35` | Both: the CO level (ppm) from which the card turns red |
 | `show_actions` | boolean | `true` | The *Open / Close door* and *Light* buttons |
 | `illustration` | boolean | `true` | Both: the illustrated header (`false`: the classic header) |
@@ -149,6 +150,27 @@ area: garage
 | `animations` | boolean | `true` | Both: the door slides while it opens or closes |
 | `zoom` | boolean | `true` | Mini card: the zoom button |
 | `language` | string | Home Assistant's | Advanced: one of the [languages](#translations) |
+
+### A car of the catalogue
+
+Each vehicle can be drawn as the real one: one of the 456 cars of [juju35/vehicle-images](https://github.com/juju35/vehicle-images), in a factory paint or any other colour. It is parked sideways, in the place of the car seen from the front.
+
+[Browse the catalogue](https://juju35.github.io/vehicle-images/) for its id and its paints, or [ask for a missing model](https://github.com/juju35/vehicle-images/issues/new?template=model_request.yml). The visual editor has it too, under the options: one picker per vehicle of the YAML.
+
+```yaml
+type: custom:garage-card
+area: garage
+vehicles:
+  - entity: device_tracker.family_car
+    name: Family car
+    car: renault-espace
+  - entity: device_tracker.van
+    name: Van
+    car: renault-captur
+    paint: "#335688"          # optional: the drawing's own paint by default
+```
+
+The drawings are served by [jsDelivr](https://www.jsdelivr.com): the card loads the one it shows, the browser then keeps it. Without internet access the card draws its own car instead. A card without a chosen car never contacts jsDelivr.
 
 ## Screenshots
 
@@ -173,6 +195,12 @@ area: garage
 |---|
 | <img src="https://raw.githubusercontent.com/juju35/ha-garage-card/main/screenshots/garage-opening.gif" alt="Door opening" width="400"> |
 | <img src="https://raw.githubusercontent.com/juju35/ha-garage-card/main/screenshots/garage-opening-dark.gif" alt="Door opening, dark" width="400"> |
+
+**A car of the catalogue** (`car`):
+
+| Light | Dark |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-garage-card/main/screenshots/garage-catalogue.png" alt="A car of the catalogue in the garage" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-garage-card/main/screenshots/garage-catalogue-dark.png" alt="A car of the catalogue in the garage, dark" width="400"> |
 
 ### Garage mini
 

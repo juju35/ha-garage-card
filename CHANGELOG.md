@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.0 - 2026-12-28
+
+### Features
+- **Your own cars in the garage**: each vehicle can be one of the 456 cars of the catalogue, in a factory paint or any other colour, picked in the visual editor (search, brands, paints) or in YAML (`car` and `paint` of its line in `vehicles`). The drawings are served by jsDelivr and loaded only when a car is chosen; without a choice nothing changes.
+
 ## 1.1.4 - 2026-12-27
 
 ### Fixes

@@ -62,7 +62,7 @@ export const gaEntities = (hass, c) => {
 // The names and icons given in the role options and `entities`, by entity id.
 export const gaLabels = (c) => Object.fromEntries(["door", "light", "motion", "entities"].flatMap((k) => gaItems(c[k])).map((e) => [e.entity, e]));
 
-// The vehicles of the config: entity ids or { entity, name }.
+// The vehicles of the config: entity ids or { entity, name, car, paint }.
 export const gaVehicles = (c) =>
   (Array.isArray(c.vehicles) ? c.vehicles : c.vehicles ? [c.vehicles] : [])
     .map((v) => (typeof v === "string" ? { entity: v } : v))
@@ -109,7 +109,8 @@ export const gaCar = (cx, s, uid) =>
 // gutter and downpipe, the sectional door raised to `open` (0 closed – 1 open; sliding up or down while `moving`), and
 // inside the workbench, the tool board, the ceiling light (its cone only when `light`) and the `cars` parked, seen
 // from the front. By night (the dark theme) the scene is dimmed and the lights stay bright: the wall lamp, the
-// ceiling light when on, the cars' headlights.
+// ceiling light when on, the cars' headlights. A car of the catalogue ({ car, paint }) is parked sideways, whole under the
+// open door: its drawing is seen from the side.
 export const gaScene = ({ night, open, moving, light, cars, animate, uid }) => {
   const o = Math.min(1, Math.max(0, open ?? 0));
   const defs = `<defs>
@@ -134,7 +135,7 @@ export const gaScene = ({ night, open, moving, light, cars, animate, uid }) => {
     <rect x="82" y="62" width="16" height="2" fill="#5a6170"/><rect x="84" y="56" width="3" height="6" fill="#c27a3a"/><rect x="89" y="57.5" width="4" height="4.5" fill="#4f7fbf"/>
     <rect x="160" y="58" width="16" height="13" rx="1" fill="#454d5c"/><g fill="#8a93a3"><circle cx="163" cy="61" r=".7"/><circle cx="166.5" cy="65" r=".7"/><circle cx="170" cy="61" r=".7"/><circle cx="173.5" cy="65" r=".7"/></g>
     ${light ? '<path d="M124 61 H134 L172 80 H86 Z" fill="#ffe0a0" opacity=".16"/><path d="M126 61 H132 L152 80 H106 Z" fill="#ffe0a0" opacity=".14"/>' : ""}
-    ${cars === 1 ? gaCar(129, 1, uid) : cars > 1 ? gaCar(105, 0.66, uid) + gaCar(153, 0.66, uid) : ""}
+    ${cars.length === 1 ? (gaCarImage(cars[0], 129, 80, 56) ?? gaCar(129, 1, uid)) : cars.slice(0, 2).map((car, i) => gaCarImage(car, 104 + i * 50, 80, 48) ?? gaCar(105 + i * 48, 0.66, uid)).join("")}
     <rect x="121" y="59.2" width="16" height="1.8" rx=".9" fill="${light ? "#fff3c4" : "#8d96a6"}"/>
   </g>`;
   // The door: 34 px of panels sliding up into the ceiling, 13 px of them still showing when fully open.
