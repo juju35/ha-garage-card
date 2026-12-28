@@ -62,7 +62,7 @@ export const gaEntities = (hass, c) => {
 // The names and icons given in the role options and `entities`, by entity id.
 export const gaLabels = (c) => Object.fromEntries(["door", "light", "motion", "entities"].flatMap((k) => gaItems(c[k])).map((e) => [e.entity, e]));
 
-// The vehicles of the config: entity ids or { entity, name, car, paint }.
+// The vehicles of the config: entity ids or { entity, name, model, paint }.
 export const gaVehicles = (c) =>
   (Array.isArray(c.vehicles) ? c.vehicles : c.vehicles ? [c.vehicles] : [])
     .map((v) => (typeof v === "string" ? { entity: v } : v))

@@ -160,7 +160,7 @@ class GarageCard extends RcCard {
     const doors = ids.doors.map((id) => ({ id, name: named(id, st(id)), door: gaDoor(st(id)), since: changed(st(id)) }));
     const vehicles = gaVehicles(c).map((v) => {
       const s = st(v.entity);
-      return { id: v.entity, car: v.car, paint: v.paint, name: v.name || s?.attributes?.friendly_name || v.entity, parked: !!s && GA_PARKED.includes(String(s.state).toLowerCase()), since: changed(s), known: known(s) };
+      return { id: v.entity, model: v.model, paint: v.paint, name: v.name || s?.attributes?.friendly_name || v.entity, parked: !!s && GA_PARKED.includes(String(s.state).toLowerCase()), since: changed(s), known: known(s) };
     });
     const lights = ids.lights.filter((id) => st(id)).map((id) => ({ id, name: named(id, st(id)), on: st(id).state === "on", known: known(st(id)) }));
     // On when one of them is: the ceiling light's cone, the light's button and chip.
@@ -240,7 +240,7 @@ class GarageCard extends RcCard {
     const nav = c.navigation_path;
     const night = this._night();
     const moving = m.door && ["opening", "closing"].includes(m.door.state) ? m.door.state : null;
-    const scene = gaScene({ night, open: m.door?.open, moving, light: m.light === true, cars: m.vehicles.filter((v) => v.parked).map((v) => ({ car: v.car, paint: v.paint, redraw: this._redraw })), animate: this._animate(), uid: this._id() });
+    const scene = gaScene({ night, open: m.door?.open, moving, light: m.light === true, cars: m.vehicles.filter((v) => v.parked).map((v) => ({ car: v.model, paint: v.paint, redraw: this._redraw })), animate: this._animate(), uid: this._id() });
     const chip = pill ? `<span class="bpill" title="${rcEsc(pill)}" aria-label="${rcEsc(pill)}"><span class="bdot"></span><span class="bpt">${rcEsc(pill)}</span></span>` : "";
     return `
       <div class="banner${night ? " night" : ""}">
